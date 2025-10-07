@@ -1,0 +1,64 @@
+from sense_hat import SenseHat
+import time, random
+
+sense = SenseHat()
+sense.clear()
+
+BLACK       = (0, 0, 0)
+DARK_BLUE   = (0, 0, 128)
+BLUE        = (0, 128, 255)
+LIGHT_BLUE  = (150, 200, 255)
+WHITE       = (255, 255, 255)
+
+def thunderstorm(speed=0.1, density=0.3, lightning_chance=0.02, wind_chance=0.1):
+    """
+    Thunderstorm animation for Sense HAT
+    - speed: frame delay
+    - density: chance of new raindrop per column
+    - lightning_chance: chance of a flash per frame
+    - wind_chance: chance of sideways wind gust per frame
+    """
+    # Matrix of pixels (8x8)
+    pixels = [[BLACK for _ in range(8)] for _ in range(8)]
+
+    wind_dir = 0  # 0=no wind, -1=left, +1=right
+
+    while True:
+        # Random chance of wind gust
+        if random.random() < wind_chance:
+            wind_dir = random.choice([-1, 1])
+        else:
+            wind_dir = 0
+
+        # Shift everything down (rain falling)
+        for y in range(7, 0, -1):
+            for x in range(8):
+                nx = x + wind_dir
+                if 0 <= nx < 8:
+                    pixels[y][nx] = pixels[y-1][x]
+                pixels[y][x] = BLACK if not (0 <= nx < 8) else pixels[y][nx]
+
+        # New raindrops at top row
+        for x in range(8):
+            if random.random() < density:
+                pixels[0][x] = random.choice([DARK_BLUE, BLUE, LIGHT_BLUE])
+            else:
+                pixels[0][x] = BLACK
+
+        # Lightning flash
+        if random.random() < lightning_chance:
+            flash_color = WHITE
+            sense.set_pixels([flash_color] * 64)
+            time.sleep(0.1)  # short flash
+            # after flash, continue with rain
+         
+        # Convert to flat list for display
+        frame = [pixels[y][x] for y in range(8) for x in range(8)]
+        sense.set_pixels(frame)
+
+        time.sleep(speed)
+
+try:
+    thunderstorm(speed=0.08, density=0.35, lightning_chance=0.03, wind_chance=0.1)
+except KeyboardInterrupt:
+    sense.clear()
