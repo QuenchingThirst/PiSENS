@@ -4,21 +4,22 @@ import time, random
 sense = SenseHat()
 sense.clear()
 
+# colour palette
 BLACK       = (0, 0, 0)
 DARK_BLUE   = (0, 0, 128)
 BLUE        = (0, 128, 255)
 LIGHT_BLUE  = (150, 200, 255)
 WHITE       = (255, 255, 255)
 
-def thunderstorm(speed=0.1, density=0.3, lightning_chance=0.02, wind_chance=0.1):
-    """
-    Thunderstorm animation for Sense HAT
-    - speed: frame delay
-    - density: chance of new raindrop per column
-    - lightning_chance: chance of a flash per frame
-    - wind_chance: chance of sideways wind gust per frame
-    """
-    # Matrix of pixels (8x8)
+GRID_SIZE = 8
+FRAME_DELAY = 0.08          # seconds per frame (~12.5 Hz refresh rate)
+RAINDROP_DENSITY = 0.35     # chance of new raindrop per column each frame
+LIGHTNING_CHANCE = 0.03     # probability of flash per frame
+WIND_CHANCE = 0.1           # probability of sideways gust per frame
+
+def thunderstorm(speed=FRAME_DELAY, density=RAINDROP_DENSITY, lightning_chance=LIGHTNING_CHANCE, wind_chance=WIND_CHANCE):
+    """Generates an animated 8x8 grid-based thunderstorm."""
+    # create 8x8 grid initializing with all black pixels
     pixels = [[BLACK for _ in range(8)] for _ in range(8)]
 
     wind_dir = 0  # 0=no wind, -1=left, +1=right

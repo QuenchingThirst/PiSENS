@@ -4,21 +4,20 @@ import random
 
 sense = SenseHat()
 
+# colour palette
 BLACK   = [0, 0, 0]
 RED     = [255, 40, 0]
 ORANGE  = [255, 100, 0]
 YELLOW  = [255, 200, 0]
-WHITE   = [255, 255, 200]  # occasional spark
+WHITE   = [255, 255, 200]  
 
-palette = [BLACK, RED, ORANGE, YELLOW]
-
-def flicker(color, variance=50):
-    """Random brightness flicker with smaller, smoother range."""
-    flick = random.randint(-variance, variance)
-    return [max(0, min(255, c + flick)) for c in color]
+def flicker(colour, variance=50):
+    """Varies the given colour within a range of 50 to randomly brighten or dim to appear flickering."""
+    flicker = random.randint(-variance, variance)
+    return [max(0, min(255, x + flicker)) for x in colour]
 
 def flame_pattern():
-    """Generate an 8x8 flame-like pixel pattern with distortion and sparks."""
+    """Sets the base shape layout for the flame pattern. 3 = YELLOW, 2 = ORANGE, 1 = RED."""
     base_shape = [
         [0,0,0,0,0,0,0,0],
         [0,0,0,3,3,0,0,0],
@@ -31,36 +30,41 @@ def flame_pattern():
     ]
 
     pixels = []
+    # loops through all 64 within the grid
     for y in range(8):
         for x in range(8):
-            val = base_shape[y][x]
+            value = base_shape[y][x] 
 
-            # Random distortion of flame edges
-            if val != 0 and random.random() < 0.08:
-                val = max(1, val - 1)  # sometimes shift color downwards
+            # applies random colour softening to flame edges
+            if value != 0 and random.random() < 0.08:
+                value = max(1, value - 1)  
 
-            if val == 1:
+            # uses the values in base_shape to pick a coloured pixel at random and flicker it
+            if value == 1:
                 pixels.append(flicker(RED, 30))
-            elif val == 2:
+            elif value == 2:
                 pixels.append(flicker(ORANGE, 40))
-            elif val == 3:
+            elif value == 3:
                 pixels.append(flicker(YELLOW, 60))
             else:
-                # Occasional faint glow instead of pure black
+                # background also valid to be picked and flickered if random does not choose coloured pixel
                 if random.random() < 0.05:
                     pixels.append(flicker(RED, 20))
                 else:
                     pixels.append(BLACK)
 
-            # Sparks: bright pixel that appears randomly near top
+            # occasionaly replace a top row pixel with a white pixel to mimic sparks in flames
             if y < 3 and random.random() < 0.02:
                 pixels[-1] = WHITE
 
+    # update grid of pixels after applying variance functions
     return pixels
 
 try:
     while True:
+        # regenerate LED matrix with new pixel grid at an update rate of every 0.08s 
+        # effective rate of 12.5HZ , values higher are prone to lag / distortions
         sense.set_pixels(flame_pattern())
-        sleep(0.08)  # faster refresh for smoother animation
+        sleep(0.08)  
 except KeyboardInterrupt:
     sense.clear()
