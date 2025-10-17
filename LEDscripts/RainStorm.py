@@ -22,38 +22,37 @@ def thunderstorm(speed=FRAME_DELAY, density=RAINDROP_DENSITY, lightning_chance=L
     # create 8x8 grid initializing with all black pixels
     pixels = [[BLACK for _ in range(8)] for _ in range(8)]
 
-    wind_dir = 0  # 0=no wind, -1=left, +1=right
+    wind_direction = 0  # 0 = no wind, -1 = move left, +1 = move right
 
     while True:
-        # Random chance of wind gust
+        # each frame randomly generate a value then compare that value to wind_change
         if random.random() < wind_chance:
-            wind_dir = random.choice([-1, 1])
+            wind_direction = random.choice([-1, 1])
         else:
-            wind_dir = 0
+            wind_direction = 0
 
-        # Shift everything down (rain falling)
+        # move rain down each frame
         for y in range(7, 0, -1):
             for x in range(8):
-                nx = x + wind_dir
-                if 0 <= nx < 8:
-                    pixels[y][nx] = pixels[y-1][x]
-                pixels[y][x] = BLACK if not (0 <= nx < 8) else pixels[y][nx]
+                dx = x + wind_direction
+                if 0 <= dx < 8:
+                    pixels[y][dx] = pixels[y-1][x]
+                pixels[y][x] = BLACK if not (0 <= dx < 8) else pixels[y][dx]
 
-        # New raindrops at top row
+        # randomly generate new rain drops from grid top, otherwise keep pixels black
         for x in range(8):
             if random.random() < density:
                 pixels[0][x] = random.choice([DARK_BLUE, BLUE, LIGHT_BLUE])
             else:
                 pixels[0][x] = BLACK
 
-        # Lightning flash
-        if random.random() < lightning_chance:
+        # each frame randomly generate a value then compare that to lightning_chance
+        if random.random() < lightning_chance: # if less than lightning_chance flash entire grid white
             flash_color = WHITE
             sense.set_pixels([flash_color] * 64)
-            time.sleep(0.1)  # short flash
-            # after flash, continue with rain
+            time.sleep(0.1)  # 100ms flash, rain continues at next frame update when done
          
-        # Convert to flat list for display
+        # convert pixel grid to frame data, feed data to sense hat pixels
         frame = [pixels[y][x] for y in range(8) for x in range(8)]
         sense.set_pixels(frame)
 

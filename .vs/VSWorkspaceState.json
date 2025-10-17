@@ -1,11 +1,8 @@
 {
   "ExpandedNodes": [
     "",
-    "\\LEDscripts",
-    "\\www\\html",
-    "\\www\\html\\cgi-bin",
-    "\\www\\html\\error",
-    "\\www\\html\\PiSENS"
+    "\\LEDscripts"
   ],
+  "SelectedNode": "\\LEDscripts\\Wave.py",
   "PreviewInSolutionExplorer": false
 }
